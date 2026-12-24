@@ -16,6 +16,7 @@ use Filament\Pages\Page;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class GradingPage extends Page
 {
@@ -246,15 +247,30 @@ class GradingPage extends Page
     {
         if (!$this->ungradedApplication) {
             Notification::make()
-                ->title('Error')
+                ->title('Grades not saved')
                 ->body('No application selected for grading.')
                 ->danger()
                 ->send();
             return;
         }
+        try {
+            $validated = $this->validate([
+                'comments.*' => ['nullable', 'string', 'max:'.AppScore::COMMENT_MAX_LENGTH],
+            ], [
+                'comments.*.max' => 'Comments can be at most :max characters.',
+            ]);
+        } catch (ValidationException $error) {
+            Notification::make()
+                ->title('Grades not saved')
+                ->body('Comments can be at most '.AppScore::COMMENT_MAX_LENGTH.' characters.')
+                ->danger()
+                ->send();
+            throw $error;
+        }
         
         foreach ($this->grades as $questionId => $score) {
             if ($score !== null && $score !== '') {
+                $comment = $validated['comments'][$questionId] ?? '';
                 AppScore::updateOrCreate(
                     [
                         'applicant_id' => $this->ungradedApplication->id,
@@ -263,7 +279,7 @@ class GradingPage extends Page
                     ],
                     [
                         'score' => $score,
-                        'comment' => $this->comments[$questionId] ?? '',
+                        'comment' => $comment,
                     ]
                 );
             }

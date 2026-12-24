@@ -201,6 +201,11 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @error('comments.' . $question['id'])
+                                                <div data-validation-error class="fi-fo-field-wrp-error-message">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
                                         </div>
                                     </div>
                                 </div>
