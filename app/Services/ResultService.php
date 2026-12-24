@@ -23,12 +23,18 @@ class ResultService
     public function getYearList(): Collection
     {
         // Get list of years for which results are available
-        // TODO(?): Separate into queries for Acknowledgements and About
+        // TODO(?): Separate query for About
         $years = Cache::remember('results_yearlist', 10800, function () {
             return Result::select('year')->groupBy('year')->get();
         });
 
         return $years;
+    }
+
+    public function getAcknowledgementYearList(): Collection
+    {
+        // Get list of years for which acknowledgements are available
+        return Acknowledgement::select('year')->groupBy('year')->get();
     }
 
     /**
@@ -37,7 +43,23 @@ class ResultService
      */
     public function getVisibleYearList(): array
     {
-        $years = $this->getYearList()->pluck('year')->sortDesc()->values()->all();
+        return $this->withoutHiddenYear($this->getYearList());
+    }
+
+    /**
+     * Same as getVisibleYearList(), for the years that have acknowledgements.
+     */
+    public function getVisibleAcknowledgementYearList(): array
+    {
+        return $this->withoutHiddenYear($this->getAcknowledgementYearList());
+    }
+
+    /**
+     * Years newest first, without the year that stays hidden until the display date.
+     */
+    private function withoutHiddenYear(Collection $yearRows): array
+    {
+        $years = $yearRows->pluck('year')->sortDesc()->values()->all();
         if (empty($years)) {
             return [];
         }
@@ -133,13 +155,6 @@ class ResultService
     public function getAcknowledgements(int $year)
     {
         return Acknowledgement::where('year', $year)->orderBy('order')->get();
-    }
-
-    public function getLatestAcknowledgementYear(): ?int
-    {
-        $year = Acknowledgement::max('year');
-
-        return $year === null ? null : (int) $year;
     }
 
     public function getAbout(int $year)

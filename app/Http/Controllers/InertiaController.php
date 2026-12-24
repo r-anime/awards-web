@@ -45,7 +45,11 @@ class InertiaController extends Controller
 
     public function latestAcknowledgements(ResultService $resultservice)
     {
-        $latestYear = $resultservice->getLatestAcknowledgementYear();
+        $isHostOrHigher = auth()->check() && (int) auth()->user()->role >= 2;
+        $visibleYears = $isHostOrHigher
+            ? $resultservice->getAcknowledgementYearList()->pluck('year')->sortDesc()->values()->all()
+            : $resultservice->getVisibleAcknowledgementYearList();
+        $latestYear = $visibleYears[0] ?? null;
         if ($latestYear === null) {
             abort(404);
         }
@@ -55,6 +59,11 @@ class InertiaController extends Controller
 
     public function acknowledgements(ResultService $resultservice, int $year)
     {
+        $isHostOrHigher = auth()->check() && (int) auth()->user()->role >= 2;
+        if (! $isHostOrHigher && ! $resultservice->isYearVisible($year)) {
+            abort(404);
+        }
+
         $acknowledgements = $resultservice->getAcknowledgements($year);
 
         return Inertia::render('Results/Acknowledgements',
