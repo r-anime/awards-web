@@ -6,6 +6,7 @@
 /public/storage
 /public/css
 /public/js
+/public/fonts/filament
 /storage/*.key
 /vendor
 .env
