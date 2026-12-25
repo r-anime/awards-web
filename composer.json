@@ -11,7 +11,7 @@
         "filament/filament": "^4.0",
         "guzzlehttp/guzzle": "^7.10",
         "inertiajs/inertia-laravel": "^2.0",
-        "laravel/framework": "^11.9",
+        "laravel/framework": "^12.0",
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.5",
         "socialiteproviders/reddit": "^4.2"
@@ -66,6 +66,16 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": {
+                        "on-audit": false,
+                        "reason": "openspout XLSX/ODS reader DoS, only reachable through Filament Import/Export actions, which this app doesn't use. Remove once Filament 4 allows a fixed openspout."
+                    }
+                }
+            }
         }
     },
     "minimum-stability": "stable",
