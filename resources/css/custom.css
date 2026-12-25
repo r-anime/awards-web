@@ -371,7 +371,7 @@ html, body {
     border-radius: 0.75rem !important;
     transition: all 0.3s ease !important;
     text-decoration: none !important;
-    box-shadow: 0 4px 6px rgba(61, 180, 242, 0.2 !important;
+    box-shadow: 0 4px 6px rgba(61, 180, 242, 0.2) !important;
 }
 
 .anilist-signin-button:hover {
